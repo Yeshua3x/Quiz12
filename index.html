@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz Bíblico</title>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: #e0f7fa;
+            color: #333;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            text-align: center;
+        }
+
+        .container {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 5px 25px rgba(0, 0, 0, 0.2);
+            width: 300px;
+        }
+
+        button {
+            padding: 10px;
+            border: none;
+            border-radius: 8px;
+            background-color: #00796b;
+            color: white;
+            cursor: pointer;
+            margin: 10px 0;
+            transition: background-color 0.3s;
+            width: 100%;
+        }
+
+        button:hover {
+            background-color: #004d40;
+        }
+
+        #result {
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Quiz Bíblico</h1>
+        <div id="quiz"></div>
+        <button id="next-btn" style="display: none;">Próxima Pergunta</button>
+        <button id="restart-btn" style="display: none;" onclick="restartQuiz()">Reiniciar Quiz</button>
+        <div id="result"></div>
+    </div>
+
+    <audio id="correct-sound" src="correct.mp3"></audio>
+    <audio id="wrong-sound" src="wrong.mp3"></audio>
+
+    <script>
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let questions = [];
+
+        fetch('data.json')
+            .then(response => response.json())
+            .then(data => {
+                questions = data.questions;
+                displayQuestion();
+            });
+
+        function displayQuestion() {
+            const quizContainer = document.getElementById('quiz');
+            const question = questions[currentQuestionIndex];
+
+            if (question) {
+                quizContainer.innerHTML = `
+                    <h2>${question.title}</h2>
+                    ${question.options.map((option, index) =>
+                        `<button class="option-btn" onclick="selectAnswer(${index})">${option}</button>`
+                    ).join('')}
+                `;
+                document.getElementById('next-btn').style.display = 'none';
+            } else {
+                showResult();
+            }
+        }
+
+        function selectAnswer(index) {
+            const question = questions[currentQuestionIndex];
+            const correctSound = document.getElementById("correct-sound");
+            const wrongSound = document.getElementById("wrong-sound");
+
+            if (question.answer === index) {
+                score++;
+                correctSound.play();
+            } else {
+                wrongSound.play();
+            }
+            currentQuestionIndex++;
+            displayQuestion();
+        }
+
+        function showResult() {
+            const quizContainer = document.getElementById('quiz');
+            const resultContainer = document.getElementById('result');
+
+            quizContainer.innerHTML = '';
+            resultContainer.innerHTML = `Você acertou ${score} de ${questions.length} perguntas!`;
+
+            if (score === questions.length) {
+                resultContainer.innerHTML += "<p>Parabéns! Você é um verdadeiro especialista!</p>";
+            } else {
+                resultContainer.innerHTML += "<p>Continue praticando!</p>";
+            }
+
+            document.getElementById('restart-btn').style.display = 'block';
+        }
+
+        function restartQuiz() {
+            currentQuestionIndex = 0;
+            score = 0;
+            document.getElementById('result').innerHTML = '';
+            document.getElementById('restart-btn').style.display = 'none';
+            displayQuestion();
+        }
+    </script>
+</body>
+</html>
